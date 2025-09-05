@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student-Teacher Communication</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .box {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 10px auto;
+      max-width: 500px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .question {
+      font-weight: bold;
+      color: #333;
+    }
+    .reply {
+      margin-top: 10px;
+      padding: 10px;
+      background: #e8f4ff;
+      border-radius: 5px;
+    }
+    input, textarea, button, select {
+      width: 100%;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #4a90e2;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover {
+      background: #357ab8;
+    }
+    #app {
+      display: none; /* App is hidden until login */
+    }
+    #loginBox {
+      display: block; /* Make sure login box shows at first */
+    }
+  </style>
+</head>
+<body>
+  <h1>Student-Teacher Communication</h1>
+
+  <!-- Login form -->
+  <div id="loginBox" class="box">
+    <h3>Login</h3>
+    <label for="role">Select Role:</label>
+    <select id="role">
+      <option value="student">Student</option>
+      <option value="teacher">Teacher</option>
+    </select>
+    <input type="password" id="password" placeholder="Password (only for teacher)">
+    <button onclick="login()">Login</button>
+    <p id="teacherStatus" style="color:red; display:none;">Teacher slot is already taken!</p>
+  </div>
+
+  <!-- Main App -->
+  <div id="app">
+    <!-- Student form -->
+    <div id="studentSection" class="box" style="display:none;">
+      <h3>Ask a Question (Student)</h3>
+      <textarea id="studentQuestion" placeholder="Type your question..."></textarea>
+      <button onclick="postQuestion()">Submit Question</button>
+    </div>
+
+    <!-- Questions list -->
+    <div id="questionsList" class="box">
+      <h3>Questions</h3>
+      <div id="questionItems"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = null;
+    let questionCounter = 0;
+    let teacherLoggedIn = false; // restrict only one teacher
+
+    function login() {
+      const role = document.getElementById("role").value;
+      const password = document.getElementById("password").value;
+
+      // teacher login
+      if (role === "teacher") {
+        if (teacherLoggedIn) {
+          document.getElementById("teacherStatus").style.display = "block";
+          return;
+        }
+        if (password !== "teacher123") {
+          alert("Wrong password for teacher!");
+          return;
+        }
+        teacherLoggedIn = true; // teacher slot occupied
+      }
+
+      currentUser = role;
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("app").style.display = "block";
+
+      if (currentUser === "student") {
+        document.getElementById("studentSection").style.display = "block";
+      }
+    }
+
+    function postQuestion() {
+      const questionText = document.getElementById("studentQuestion").value.trim();
+      if (questionText === "") return alert("Please enter a question.");
+      
+      questionCounter++;
+      const questionId = "q" + questionCounter;
+
+      const container = document.createElement("div");
+      container.className = "box";
+      container.innerHTML = `
+        <div class="question">Q: ${questionText}</div>
+        <div id="${questionId}-reply"></div>
+        ${
+          currentUser === "teacher"
+            ? `<div>
+                <textarea id="${questionId}-input" placeholder="Reply as teacher..."></textarea>
+                <button onclick="postReply('${questionId}')">Reply</button>
+              </div>`
+            : ""
+        }
+      `;
+      document.getElementById("questionItems").appendChild(container);
+
+      document.getElementById("studentQuestion").value = "";
+    }
+
+    function postReply(id) {
+      if (currentUser !== "teacher") {
+        alert("Only teacher can reply!");
+        return;
+      }
+
+      const replyText = document.getElementById(id + "-input").value.trim();
+      if (replyText === "") return alert("Please enter a reply.");
+      
+      document.getElementById(id + "-reply").innerHTML = `
+        <div class="reply"><b>Teacher:</b> ${replyText}</div>
+      `;
+
+      document.getElementById(id + "-input").value = "";
+    }
+  </script>
+</body>
+</html>
